@@ -18,7 +18,7 @@ LLM 입력(4종 핵심 + 보조 집계):
   3. 투자 성향(invest_type) 조회 — 개인화용
   4. 종목별 {진입가·현재가·손익·뉴스} 를 묶은 holdings payload 구성
   5. `portfolio_analysis` 프롬프트 로드 (MLflow Prompt Registry 우선, 로컬 YAML fallback)
-  6. MLflow Gateway(`mid_performance_llm`)로 LLM 호출 — `@mlflow.trace` + start_span,
+  6. MLflow Gateway(`mid_performance_llm`)로 LLM 호출 — 허용 metadata만 수동 span에 기록,
      `mlflow.chat.tokenUsage` / `mlflow.llm.cost` span attribute 기록
   7. JSON 응답 파싱 후 반환
 
@@ -62,6 +62,7 @@ from src.llm_utils.gateway_client import GatewayClient
 from src.llm_utils.news_evidence_client import find_news_evidence
 from src.llm_utils.portfolio_contract import aggregate_holdings, build_holdings_payload
 from src.llm_utils.token_tracker import TokenTracker
+from src.llm_utils.metadata_span import metadata_span
 
 # Backward-compatible private name used by the existing test suite.
 _build_holdings_payload = build_holdings_payload
@@ -131,7 +132,7 @@ def _parse_llm_response(text: str) -> dict[str, Any]:
     try:
         return json.loads(raw)
     except json.JSONDecodeError:
-        logger.debug("JSON 파싱 실패 — raw 응답(앞 500자): %s", raw[:500])
+        logger.debug("JSON 파싱 실패")
         raise
 
 
@@ -346,17 +347,16 @@ def analyze_portfolio(
         return analysis
     except Exception as e:  # noqa: BLE001
         # PII 보호: 보유 종목 상세는 로깅하지 않고 종목 수만 기록
-        logger.error("포트폴리오 분석 실패 (holdings=%d개): %s", len(holdings), e)
+        logger.error("포트폴리오 분석 실패 (holdings=%d개, type=%s)", len(holdings), type(e).__name__)
         return None
 
 
-@mlflow.trace
 def _analyze_portfolio_traced(
     user_id: str,
     holdings: list[dict[str, Any]],
     db: Session,
 ) -> tuple[dict[str, Any], list[dict[str, str]]]:
-    """실제 집계 + LLM 호출 (MLflow 트레이스 대상)"""
+    """실제 집계 + LLM 호출 (인자를 자동 추적하지 않고 운영 metadata만 기록)"""
     tickers = [str(h.get("id", "")).upper() for h in holdings if h.get("id")]
     equity_tickers = [t for t in tickers if t not in CASH_IDS]
 
@@ -399,14 +399,12 @@ def _analyze_portfolio_traced(
     gateway_client = GatewayClient(endpoint=GATEWAY_ENDPOINT, validate_connection=False)
     token_tracker = TokenTracker()
 
-    with mlflow.start_span(name="portfolio_analysis") as span:
-        # 보안: 원본 PII(보유 수량·평가액) 대신 종목 수/뉴스 수/투자 성향만 기록
+    with metadata_span("portfolio_analysis") as span:
+        # 보안: 원본 PII 대신 종목 수/뉴스 수/endpoint만 기록
         span.set_inputs({
-            "tickers": tickers,
             "equity_count": len(equity_tickers),
             "news_count": total_news,
             "endpoint": GATEWAY_ENDPOINT,
-            "invest_type": invest_type,
         })
 
         content, input_tokens, output_tokens = gateway_client.call_with_usage(
@@ -426,7 +424,7 @@ def _analyze_portfolio_traced(
             endpoint=GATEWAY_ENDPOINT,
         )
 
-        span.set_outputs({"analysis": parsed})
+        span.set_outputs({"analysis_present": True, "holding_count": len(holdings)})
         # MLflow Trace UI 의 Tokens/Cost 컬럼이 읽는 표준 span attribute 키.
         span.set_attributes({
             "mlflow.chat.tokenUsage": {

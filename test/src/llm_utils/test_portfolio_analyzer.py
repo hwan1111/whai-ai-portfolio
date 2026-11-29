@@ -279,6 +279,28 @@ def _fake_db(user):
     return db
 
 
+@pytest.mark.parametrize("fails", [False, True])
+def test_persisted_trace_excludes_private_inputs_and_output(monkeypatch, fails):
+    monkeypatch.setenv("MLFLOW_ENABLE_ASYNC_TRACE_LOGGING", "false")
+    analysis = _full_analysis()
+    analysis["overall_summary"] = "PRIVATE_ANALYSIS_SENTINEL"
+    gateway = _patch_pipeline(monkeypatch, (json.dumps(analysis), 10, 5))
+    if fails:
+        gateway.call_with_usage.side_effect = RuntimeError("PRIVATE_ERROR_SENTINEL")
+    result = analyze_portfolio(
+        "PRIVATE_USER_SENTINEL",
+        [{"id": "005930", "qty": 987654321, "avgPrice": 100}],
+        _fake_db(None),
+    )
+    assert (result is None) == fails
+    trace = pa.mlflow.get_trace(pa.mlflow.get_last_active_trace_id(), flush=True)
+    assert trace is not None
+    serialized = json.dumps(trace.to_dict(), ensure_ascii=False)
+    for private in ("PRIVATE_USER_SENTINEL", "PRIVATE_ANALYSIS_SENTINEL",
+                    "PRIVATE_ERROR_SENTINEL", "987654321"):
+        assert private not in serialized
+
+
 def test_analyze_portfolio_happy_path(monkeypatch):
     mock_gateway = _patch_pipeline(
         monkeypatch, (json.dumps(_full_analysis()), 120, 60)
@@ -326,7 +348,9 @@ def test_analyze_portfolio_sets_mlflow_standard_token_usage_and_cost(monkeypatch
         c[0][0] for c in mock_span.set_inputs.call_args_list if "endpoint" in c[0][0]
     )
     assert inputs["endpoint"] == "mid_performance_llm"
-    assert inputs["invest_type"] == "미상"  # db user=None → 미상
+    assert inputs["equity_count"] == 1
+    assert "invest_type" not in inputs
+    assert "tickers" not in inputs
 
 
 def test_analyze_portfolio_attaches_news_sources(monkeypatch):
