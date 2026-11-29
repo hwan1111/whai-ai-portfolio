@@ -233,7 +233,21 @@ docs/              모델·MLflow·CI/CD 상세 문서
 
 ---
 
-## 9. 현재 한계와 개선 범위
+## 9. 10분 오프라인 데모
+
+외부 DB, S3, MLflow, API key 없이 포트폴리오 분석의 핵심 계약을 실행할 수 있습니다.
+
+```bash
+python script/run_portfolio_demo.py
+```
+
+데모는 프로덕션과 같은 보유 종목 집계와 prompt fallback을 사용해 `집계 → prompt 렌더링 → 구조화 mock 출력 → 근거·수치 평가`를 수행합니다. **LLM 생성만 curated mock으로 대체**하며 실제 모델 품질로 주장하지 않습니다.
+
+실행 후 `demo/output/`에서 렌더링된 prompt, 분석 JSON, 평가 JSON을 확인할 수 있습니다. 상세 범위는 [오프라인 데모 문서](docs/DEMO.md)에 정리했습니다.
+
+---
+
+## 10. 현재 한계와 개선 범위
 
 이 프로젝트를 완성된 상용 투자 서비스로 포장하지 않습니다.
 
@@ -247,16 +261,17 @@ Portfolio Edition은 전체 재개발 대신 다음 범위에 집중합니다.
 
 - [x] 팀 결과와 개인 기여를 구분한 포트폴리오 README
 - [x] 고정 평가 계약과 offline evaluator smoke report
-- [ ] 샘플 데이터 기반 10분 데모
+- [x] 샘플 데이터 기반 10분 오프라인 데모
 - [ ] 현재 Gateway 모델의 실제 baseline 평가
 - [ ] 핵심 보안·배포 취약점 보완
 - [ ] 대표 장애 해결 사례와 면접용 기술 문서
 
 ---
 
-## 10. 관련 문서
+## 11. 관련 문서
 
 - [프로젝트 전체 설명과 AI 워크플로](Submit.md)
+- [자격증명 없는 10분 오프라인 데모](docs/DEMO.md)
 - [LLM 평가 계약과 재현 가능한 smoke report](docs/LLM_EVALUATION.md)
 - [종목별 모델 구조와 평가](docs/model_summary.md)
 - [MLflow 워크플로](docs/MLFLOW_WORKFLOW.md)

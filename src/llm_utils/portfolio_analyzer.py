@@ -46,7 +46,6 @@ import logging
 import os
 import re
 from datetime import date, datetime, timedelta
-from decimal import Decimal
 from pathlib import Path
 from typing import Any, Optional
 
@@ -61,7 +60,11 @@ from backend.models.asset import Asset
 from backend.models.user import User
 from src.llm_utils.gateway_client import GatewayClient
 from src.llm_utils.news_evidence_client import find_news_evidence
+from src.llm_utils.portfolio_contract import aggregate_holdings, build_holdings_payload
 from src.llm_utils.token_tracker import TokenTracker
+
+# Backward-compatible private name used by the existing test suite.
+_build_holdings_payload = build_holdings_payload
 
 logger = logging.getLogger(__name__)
 
@@ -101,7 +104,7 @@ REQUIRED_KEYS = {
 # 프롬프트 설정 — MLFLOW_PROMPTS_CONFIG["portfolio_analysis"] 와 동기화
 _PROMPT_KEY = "portfolio_analysis"
 # TODO(owner): MLflow UI 에서 portfolio_analysis 프롬프트를 직접 등록할 것.
-#   로컬 YAML fallback 경로(placeholder) — 파일이 없으면 자동으로 무시된다.
+#   Registry 장애나 자격증명 없는 로컬 실행에서는 아래 YAML을 사용한다.
 _LOCAL_PROMPT_YAML = (
     Path(__file__).parent.parent.parent / "model" / "llm" / "prompts" / "portfolio_analysis.yaml"
 )
@@ -180,7 +183,7 @@ def _load_prompt() -> tuple[str, str]:
     except Exception as e:  # noqa: BLE001
         logger.warning("✗ MLflow 프롬프트 로드 실패 (%s): %s", mlflow_uri, e)
 
-    # 2) 로컬 YAML fallback (placeholder — 미존재 시 graceful 실패)
+    # 2) 로컬 YAML fallback (미존재/빈 템플릿이면 graceful 실패)
     if _LOCAL_PROMPT_YAML.exists():
         with open(_LOCAL_PROMPT_YAML, encoding="utf-8") as f:
             local = yaml.safe_load(f) or {}
@@ -194,99 +197,6 @@ def _load_prompt() -> tuple[str, str]:
         f"portfolio_analysis 프롬프트를 찾을 수 없습니다 "
         f"(MLflow: {mlflow_uri}, 로컬: {_LOCAL_PROMPT_YAML})"
     )
-
-
-# ── 보유 종목 집계 (프론트 calcTotals/buildAiHtml 포팅) ───────────────
-
-
-def _dec(value: Any) -> Decimal:
-    """임의 숫자형을 Decimal 로 안전 변환 (float 직접 변환 시 오차 방지)"""
-    return Decimal(str(value if value is not None else 0))
-
-
-def aggregate_holdings(
-    holdings: list[dict[str, Any]],
-    asset_info: dict[str, dict[str, str]],
-) -> dict[str, Any]:
-    """보유 종목을 집계해 구조화된 입력 데이터를 생성한다.
-
-    프론트엔드 `calcTotals` / `buildAiHtml` 의 비중·섹터·수익/손실 상위·총 수익률
-    집계 로직을 Python 으로 포팅한 것.
-
-    Args:
-        holdings: [{id, qty, avgPrice, snapshotPrice?}, ...]
-        asset_info: {ticker: {"name": ..., "sector": ...}}
-
-    Returns:
-        집계 결과 dict (가격/금액은 float 로 직렬화)
-    """
-    rows: list[dict[str, Any]] = []
-    total_val = Decimal(0)
-    total_cost = Decimal(0)
-
-    for h in holdings:
-        ticker = str(h.get("id", "")).upper()
-        qty = _dec(h.get("qty"))
-        avg_price = _dec(h.get("avgPrice"))
-        snap_price = h.get("snapshotPrice")
-        cur_price = _dec(snap_price) if snap_price is not None else avg_price
-
-        cur_val = qty * cur_price
-        cost = qty * avg_price
-        info = asset_info.get(ticker, {})
-
-        rows.append({
-            "ticker": ticker,
-            "name": info.get("name") or ticker,
-            "sector": info.get("sector") or "기타",
-            "entry_price": avg_price,
-            "current_price": cur_price,
-            "cur_val": cur_val,
-            "cost": cost,
-        })
-        total_val += cur_val
-        total_cost += cost
-
-    rows.sort(key=lambda r: r["cur_val"], reverse=True)
-
-    def _pct(part: Decimal, whole: Decimal) -> float:
-        return float(part / whole * 100) if whole > 0 else 0.0
-
-    weights = []
-    sectors: dict[str, float] = {}
-    for r in rows:
-        weight = _pct(r["cur_val"], total_val)
-        pnl_pct = _pct(r["cur_val"] - r["cost"], r["cost"])
-        weights.append({
-            "ticker": r["ticker"],
-            "name": r["name"],
-            "sector": r["sector"],
-            "entry_price": float(r["entry_price"]),
-            "current_price": float(r["current_price"]),
-            "weight_pct": round(weight, 1),
-            "pnl_pct": round(pnl_pct, 1),
-            "cur_val": float(r["cur_val"]),
-            "cost": float(r["cost"]),
-        })
-        sectors[r["sector"]] = sectors.get(r["sector"], 0.0) + weight
-
-    sector_list = sorted(sectors.items(), key=lambda kv: kv[1], reverse=True)
-    gainers = sorted(
-        [w for w in weights if w["pnl_pct"] > 0], key=lambda w: w["pnl_pct"], reverse=True
-    )
-    losers = sorted([w for w in weights if w["pnl_pct"] < 0], key=lambda w: w["pnl_pct"])
-    total_return_pct = _pct(total_val - total_cost, total_cost)
-
-    return {
-        "weights": weights,
-        "sector_breakdown": [{"sector": s, "weight_pct": round(w, 1)} for s, w in sector_list],
-        "top_gainers": gainers[:3],
-        "top_losers": losers[:3],
-        "top_holding": weights[0] if weights else None,
-        "total_value": float(total_val),
-        "total_cost": float(total_cost),
-        "total_return_pct": round(total_return_pct, 2),
-    }
 
 
 # ── 뉴스 / 자산 / 프로필 조회 ─────────────────────────────────────────
@@ -392,31 +302,6 @@ def _get_invest_type(user: Optional[User]) -> str:
     if user is None or not user.invest_type:
         return "미상"
     return user.invest_type
-
-
-def _build_holdings_payload(
-    weights: list[dict[str, Any]],
-    news_by_ticker: dict[str, dict[str, Any]],
-) -> list[dict[str, Any]]:
-    """종목별 {진입가·현재가·비중·손익·뉴스} 를 묶어 LLM 입력용 payload 로 구성.
-
-    4종 핵심 입력(성향·뉴스·진입가·현재가) 중 종목 단위인 뉴스/진입가/현재가를
-    한 종목 단위로 묶어, LLM 이 종목별로 일관되게 분석하도록 한다.
-    """
-    payload: list[dict[str, Any]] = []
-    for w in weights:
-        ticker = w["ticker"]
-        payload.append({
-            "ticker": ticker,
-            "name": w["name"],
-            "sector": w["sector"],
-            "entry_price": w["entry_price"],
-            "current_price": w["current_price"],
-            "weight_pct": w["weight_pct"],
-            "pnl_pct": w["pnl_pct"],
-            "news": news_by_ticker.get(ticker, {}).get("news", []),
-        })
-    return payload
 
 
 # ── 메인 분석 진입점 ──────────────────────────────────────────────────

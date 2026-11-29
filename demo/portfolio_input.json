@@ -1,0 +1,58 @@
+{
+  "invest_type": "위험중립형",
+  "holdings": [
+    {
+      "id": "005930",
+      "qty": 10,
+      "avgPrice": 70000,
+      "snapshotPrice": 77000
+    },
+    {
+      "id": "000660",
+      "qty": 4,
+      "avgPrice": 180000,
+      "snapshotPrice": 198000
+    }
+  ],
+  "asset_info": {
+    "005930": {"name": "삼성전자", "sector": "반도체"},
+    "000660": {"name": "SK하이닉스", "sector": "반도체"}
+  },
+  "news_by_ticker": {
+    "005930": {
+      "name": "삼성전자",
+      "news": [
+        {
+          "end_date": "2026-06-10",
+          "direction": "상승",
+          "cause": "메모리 가격 개선과 반도체 수요 회복 기대",
+          "vol_insight": "거래량 증가",
+          "url": "https://news.example.com/semiconductor-demand"
+        }
+      ]
+    },
+    "000660": {
+      "name": "SK하이닉스",
+      "news": [
+        {
+          "end_date": "2026-06-10",
+          "direction": "상승",
+          "cause": "고대역폭 메모리 수요 확대 기대",
+          "vol_insight": "거래량 증가",
+          "url": "https://news.example.com/hbm-demand"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "required_source_urls": [
+      "https://news.example.com/semiconductor-demand",
+      "https://news.example.com/hbm-demand"
+    ],
+    "required_term_groups": [
+      ["집중", "편중"],
+      ["분산"],
+      ["위험", "변동성"]
+    ]
+  }
+}

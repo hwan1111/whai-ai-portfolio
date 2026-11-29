@@ -1,0 +1,71 @@
+name: portfolio_analysis
+version: "3.0.0"
+description: |
+  투자 성향, 보유 종목별 가격·손익·비중, 최근 뉴스 근거를 결합해
+  포트폴리오 요약과 위험 정합성을 구조화된 JSON으로 생성한다.
+
+domain: finance
+use_case: portfolio_analysis
+
+system: |
+  당신은 개인 투자자의 의사결정을 돕는 금융 분석 AI입니다.
+  입력에 포함된 포트폴리오 수치와 뉴스 근거만 사용하세요.
+  입력에 없는 수치, 사건, URL을 만들지 마세요.
+  매수·매도 지시나 수익 보장을 하지 말고 위험과 불확실성을 명시하세요.
+  반드시 요청된 JSON 객체만 반환하세요.
+
+template: |
+  ■ 투자 성향
+  {{ invest_type }}
+
+  ■ 포트폴리오 집계
+  · 총 평가금액: {{ total_value }}
+  · 총 매입금액: {{ total_cost }}
+  · 총 수익률: {{ total_return_pct }}
+  · 섹터 구성: {{ sector_breakdown }}
+
+  ■ 종목별 가격·비중·손익·뉴스
+  {{ holdings_json }}
+
+  ■ 분석 규칙
+  1. 투자 성향과 실제 포트폴리오 위험이 일치하는지 설명하세요.
+  2. 종목별 코멘트는 입력된 가격, 손익, 뉴스 범위 안에서 작성하세요.
+  3. 뉴스가 없으면 근거가 부족하다고 명시하고 추정 사실을 만들지 마세요.
+  4. 분산 제안은 방향만 설명하고 특정 종목의 매수·매도를 지시하지 마세요.
+  5. confidence는 0에서 1 사이 숫자로 작성하세요.
+
+  아래 JSON 객체로만 응답하세요:
+  {
+    "overall_summary": "포트폴리오 핵심 특징과 현재 상태",
+    "per_holding": [
+      {"ticker": "종목코드", "comment": "입력 근거에 기반한 종목별 분석"}
+    ],
+    "risk_alignment": "투자 성향과 포트폴리오 위험의 정합성",
+    "suggestions": ["실행 가능한 위험 관리 제안"],
+    "confidence": 0.0
+  }
+
+parameters:
+  invest_type:
+    type: string
+    required: true
+  total_return_pct:
+    type: string
+    required: true
+  total_value:
+    type: string
+    required: true
+  total_cost:
+    type: string
+    required: true
+  holdings_json:
+    type: string
+    required: true
+  sector_breakdown:
+    type: string
+    required: true
+
+model_config:
+  temperature: 0.4
+  max_tokens: 5000
+  response_format: json_object

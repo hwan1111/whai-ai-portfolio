@@ -1,0 +1,31 @@
+{
+  "overall_summary": "반도체 업종 비중이 100%로 집중된 포트폴리오이며 두 종목 모두 진입가 대비 10% 수익 구간입니다.",
+  "per_holding": [
+    {
+      "ticker": "005930",
+      "comment": "삼성전자는 메모리 가격 개선 기대가 있으나 단일 업종 변동성에 함께 노출됩니다."
+    },
+    {
+      "ticker": "000660",
+      "comment": "SK하이닉스는 고대역폭 메모리 수요 기대가 있으나 반도체 업황 위험을 공유합니다."
+    }
+  ],
+  "risk_alignment": "위험중립형 투자자에게 반도체 업종 100% 편중은 감내 수준보다 높은 변동성을 만들 수 있습니다.",
+  "suggestions": [
+    "반도체 외 업종으로 분산해 특정 산업의 하락 위험을 낮추세요.",
+    "뉴스 근거가 바뀌는지 정기적으로 확인하세요."
+  ],
+  "confidence": 0.82,
+  "sources": [
+    {
+      "ticker": "005930",
+      "title": "반도체 수요 회복",
+      "url": "https://news.example.com/semiconductor-demand"
+    },
+    {
+      "ticker": "000660",
+      "title": "고대역폭 메모리 수요",
+      "url": "https://news.example.com/hbm-demand"
+    }
+  ]
+}
