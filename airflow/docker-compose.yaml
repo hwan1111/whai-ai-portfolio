@@ -3,9 +3,8 @@
 # =================================================================
 
 x-airflow-common: &airflow-common
-  # :latest(ECR)가 mlflow 누락된 미니멀 빌드라, deps 전부 포함된 b0a766f로 핀.
-  # (Flow B는 mlflow/gateway 필요. :latest CI 빌드 수정 후 되돌릴 것)
-  image: 295447237396.dkr.ecr.ap-northeast-2.amazonaws.com/whai-airflow:b0a766f
+  # Deployment injects the same SHA-tagged image that CI built.
+  image: ${AIRFLOW_IMAGE:?Set AIRFLOW_IMAGE to the release image}
   env_file:
     - ../.env
   environment: &airflow-common-env
@@ -19,7 +18,7 @@ x-airflow-common: &airflow-common
     AIRFLOW__CORE__EXECUTION_API_SERVER_URL: "http://airflow-api-server:8080/execution/"
     AIRFLOW__API__BASE_URL: ${AIRFLOW__API__BASE_URL:-http://localhost:8081}
     AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
-    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW__API_AUTH__JWT_SECRET:-whai-airflow-jwt-secret-2024}
+    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW__API_AUTH__JWT_SECRET:?Set an independent Airflow signing key}
     AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
     AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: 'true'
     # AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: "admin:admin" # Deprecated - use _AIRFLOW_WWW_USER_* instead

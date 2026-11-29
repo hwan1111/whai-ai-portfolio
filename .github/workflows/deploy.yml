@@ -1,5 +1,4 @@
 name: Deploy to ECR & EC2
-
 on:
   workflow_dispatch:
     inputs:
@@ -9,194 +8,88 @@ on:
         required: true
         default: false
       components:
-        description: '수동 배포 대상 컴포넌트'
+        description: '수동 배포 대상'
         type: choice
         default: app
-        options:
-          - app        # backend + frontend (airflow 제외 — 일반 앱 배포)
-          - all        # backend + frontend + airflow
-          - backend
-          - frontend
-          - airflow
-
+        options: [app, all, backend, frontend, airflow]
 permissions:
-  id-token: write
   contents: read
-
+  id-token: write
+concurrency:
+  group: portfolio-production-deploy
+  cancel-in-progress: false
 env:
   AWS_REGION: ap-northeast-2
-  REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.ap-northeast-2.amazonaws.com
-  IMAGE_NAME_BACKEND: whai-backend
-  IMAGE_NAME_FRONTEND: whai-frontend
-  IMAGE_NAME_AIRFLOW: whai-airflow
-
 jobs:
-  detect-changes:
-    if: inputs.confirm_deploy == true
+  targets:
+    if: inputs.confirm_deploy == true && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
-      backend: ${{ steps.final.outputs.backend }}
-      frontend: ${{ steps.final.outputs.frontend }}
-      airflow: ${{ steps.final.outputs.airflow }}
-
+      matrix: ${{ steps.select.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      # Portfolio Edition에서는 자동 push 배포를 비활성화한다.
-      # 수동 실행 시 선택한 컴포넌트만 빌드·배포한다.
-      - name: Compute effective targets
-        id: final
+      - id: select
+        env:
+          COMPONENTS: ${{ inputs.components }}
         run: |
-          be=false; fe=false; af=false
-          case "${{ inputs.components }}" in
-            app)      be=true; fe=true ;;
-            all)      be=true; fe=true; af=true ;;
-            backend)  be=true ;;
-            frontend) fe=true ;;
-            airflow)  af=true ;;
+          case "$COMPONENTS" in
+            app) targets='["backend","frontend"]' ;;
+            all) targets='["backend","frontend","airflow"]' ;;
+            backend|frontend|airflow) targets="[\"$COMPONENTS\"]" ;;
+            *) exit 1 ;;
           esac
-          echo "backend=$be" >> "$GITHUB_OUTPUT"
-          echo "frontend=$fe" >> "$GITHUB_OUTPUT"
-          echo "airflow=$af" >> "$GITHUB_OUTPUT"
-          echo "대상 → backend=$be frontend=$fe airflow=$af"
-
-  build-and-push:
-    needs: detect-changes
+          echo "matrix={\"component\":$targets}" >> "$GITHUB_OUTPUT"
+  build:
+    needs: targets
     runs-on: ubuntu-latest
-
+    strategy:
+      matrix: ${{ fromJSON(needs.targets.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
           aws-region: ${{ env.AWS_REGION }}
-
-      - name: Login to Amazon ECR
-        id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v2
-
-      - name: Build and push backend image
-        if: needs.detect-changes.outputs.backend == 'true'
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+      - name: Build and push the selected commit
         env:
-          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          IMAGE_TAG: ${{ github.sha }}
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          COMPONENT: ${{ matrix.component }}
+          RELEASE_SHA: ${{ github.sha }}
         run: |
-          docker build -f backend/Dockerfile.backend -t $ECR_REGISTRY/$IMAGE_NAME_BACKEND:$IMAGE_TAG .
-          docker tag $ECR_REGISTRY/$IMAGE_NAME_BACKEND:$IMAGE_TAG $ECR_REGISTRY/$IMAGE_NAME_BACKEND:latest
-          docker push $ECR_REGISTRY/$IMAGE_NAME_BACKEND:$IMAGE_TAG
-          docker push $ECR_REGISTRY/$IMAGE_NAME_BACKEND:latest
-
-      - name: Build and push frontend image
-        if: needs.detect-changes.outputs.frontend == 'true'
-        env:
-          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          IMAGE_TAG: ${{ github.sha }}
-        run: |
-          docker build -f frontend/Dockerfile.frontend -t $ECR_REGISTRY/$IMAGE_NAME_FRONTEND:$IMAGE_TAG .
-          docker tag $ECR_REGISTRY/$IMAGE_NAME_FRONTEND:$IMAGE_TAG $ECR_REGISTRY/$IMAGE_NAME_FRONTEND:latest
-          docker push $ECR_REGISTRY/$IMAGE_NAME_FRONTEND:$IMAGE_TAG
-          docker push $ECR_REGISTRY/$IMAGE_NAME_FRONTEND:latest
-
-      - name: Build and push airflow image
-        if: needs.detect-changes.outputs.airflow == 'true'
-        env:
-          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          IMAGE_TAG: ${{ github.sha }}
-        run: |
-          docker build -f airflow/Dockerfile -t $ECR_REGISTRY/$IMAGE_NAME_AIRFLOW:$IMAGE_TAG .
-          docker tag $ECR_REGISTRY/$IMAGE_NAME_AIRFLOW:$IMAGE_TAG $ECR_REGISTRY/$IMAGE_NAME_AIRFLOW:latest
-          docker push $ECR_REGISTRY/$IMAGE_NAME_AIRFLOW:$IMAGE_TAG
-          docker push $ECR_REGISTRY/$IMAGE_NAME_AIRFLOW:latest
-
-  deploy-to-ec2:
-    needs: [build-and-push, detect-changes]
-    runs-on: [self-hosted, ec2]
-    permissions:
-      id-token: write
-      contents: read
-
+          case "$COMPONENT" in
+            backend) dockerfile=backend/Dockerfile.backend ;;
+            frontend) dockerfile=frontend/Dockerfile.frontend ;;
+            airflow) dockerfile=airflow/Dockerfile ;;
+            *) exit 1 ;;
+          esac
+          image="$REGISTRY/whai-$COMPONENT:$RELEASE_SHA"
+          docker build -f "$dockerfile" -t "$image" .
+          if [ "$COMPONENT" = airflow ]; then
+            docker run --rm --entrypoint python "$image" -c 'import mlflow, boto3'
+          fi
+          docker push "$image"
+  deploy:
+    needs: [targets, build]
+    runs-on: [self-hosted, portfolio-ec2]
+    environment: portfolio-production
     steps:
       - uses: actions/checkout@v4
-
-      - name: Pull latest code from main
-        run: |
-          cd /opt/project/whai
-          git fetch origin main
-          git checkout main
-          git reset --hard origin/main
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
           aws-region: ${{ env.AWS_REGION }}
-
-      - name: Login to Amazon ECR
-        id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v2
-
-      - name: Pull latest images
+      - uses: aws-actions/amazon-ecr-login@v2
+        id: ecr
+      - name: Deploy and verify selected release
         env:
-          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-        run: |
-          if [ "${{ needs.detect-changes.outputs.backend }}" = "true" ]; then
-            docker pull $ECR_REGISTRY/$IMAGE_NAME_BACKEND:latest
-          fi
-
-          if [ "${{ needs.detect-changes.outputs.frontend }}" = "true" ]; then
-            docker pull $ECR_REGISTRY/$IMAGE_NAME_FRONTEND:latest
-          fi
-
-          if [ "${{ needs.detect-changes.outputs.airflow }}" = "true" ]; then
-            docker pull $ECR_REGISTRY/$IMAGE_NAME_AIRFLOW:latest
-          fi
-
-      # 변경된 컴포넌트만 해당 디렉토리에서 개별 기동 (루트 통합 compose 미사용).
-      # 각 compose 는 env_file: ../.env, image: ${X_IMAGE} 를 참조한다.
-      # container_name 이 고정이라, 다른 compose 프로젝트로 만들어진 동일 이름
-      # 컨테이너가 남아 있으면 충돌하므로 기동 전에 강제 제거한다.
-      - name: Deploy with docker-compose
-        env:
-          BACKEND_IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME_BACKEND }}:latest
-          FRONTEND_IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME_FRONTEND }}:latest
-          AIRFLOW_IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME_AIRFLOW }}:latest
-        run: |
-          if [ "${{ needs.detect-changes.outputs.backend }}" = "true" ]; then
-            cd /opt/project/whai/backend
-            docker rm -f whai_backend 2>/dev/null || true
-            docker compose up -d
-          fi
-          if [ "${{ needs.detect-changes.outputs.frontend }}" = "true" ]; then
-            cd /opt/project/whai/frontend
-            docker rm -f whai_frontend 2>/dev/null || true
-            docker compose up -d
-          fi
-          if [ "${{ needs.detect-changes.outputs.airflow }}" = "true" ]; then
-            cd /opt/project/whai/airflow
-            docker compose up -d
-          fi
-
-      - name: Verify deployment
-        env:
-          BACKEND_IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME_BACKEND }}:latest
-          FRONTEND_IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME_FRONTEND }}:latest
-          AIRFLOW_IMAGE: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME_AIRFLOW }}:latest
-        run: |
-          cd /opt/project/whai
-          sleep 5
-          docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'
-          curl -f http://localhost:8000/health || true
-          curl -f http://localhost:80 || true
-
-      - name: Send Slack notification
-        if: always()
-        uses: 8398a7/action-slack@v3
-        with:
-          status: ${{ job.status }}
-          text: 'Deployment ${{ job.status }}'
-          webhook_url: ${{ secrets.SLACK_WEBHOOK }}
-        continue-on-error: true
+          DEPLOY_ROOT: ${{ vars.PORTFOLIO_DEPLOY_DIR }}
+          RELEASE_SHA: ${{ github.sha }}
+          EXPECTED_REPOSITORY: ${{ github.repository }}
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          COMPONENTS: ${{ inputs.components }}
+        run: bash script/deploy_release.sh
