@@ -1,0 +1,14 @@
+{
+  "source": "https://openrouter.ai/api/v1/models",
+  "model": "openai/gpt-4.1-mini",
+  "pricing": {
+    "prompt": "0.0000004",
+    "completion": "0.0000016",
+    "web_search": "0.01",
+    "input_cache_read": "0.0000001"
+  },
+  "conservative_batch_estimate_usd": 0.0140212,
+  "authorized_total_budget_usd": 5,
+  "requests": 3,
+  "external_tools": false
+}

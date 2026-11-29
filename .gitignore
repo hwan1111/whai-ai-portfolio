@@ -219,6 +219,9 @@ model/llm/prompts/dart_summarization.yaml
 !evaluation/evaluator_smoke_outputs.json
 !evaluation/results/
 !evaluation/results/evaluator_smoke.json
+!evaluation/results/openrouter-baseline-20261129/
+!evaluation/results/openrouter-baseline-20261129/*.json
+!docs/LIVE_BASELINE.md
 !docs/
 !docs/LLM_EVALUATION.md
 !docs/DEMO.md

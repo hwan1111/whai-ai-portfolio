@@ -1,0 +1,46 @@
+{
+  "id": "gen-1795957142-cCQ2l3nk2SR2nKtgBDL7",
+  "object": "chat.completion",
+  "created": 1795957142,
+  "model": "openai/gpt-4.1-mini",
+  "provider": "OpenAI",
+  "system_fingerprint": null,
+  "service_tier": "default",
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "completed",
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"overall_summary\": \"현대차와 한화에어로스페이스 두 종목 모두 수출 수요 증가에 힘입어 실적 기대가 긍정적으로 평가됩니다. 현재 두 종목 모두 매입가 대비 수익을 내고 있으며, 적극투자형 투자자에게 적합한 성장 모멘텀을 보유하고 있습니다.\",\n  \"per_holding\": [\n    {\n      \"ticker\": \"005380\",\n      \"comment\": \"현대차는 수출 수요 증가로 실적 개선 기대가 높으며, 현재 5% 수익률을 기록 중입니다.\"\n    },\n    {\n      \"ticker\": \"012450\",\n      \"comment\": \"한화에어로스페이스 역시 수출 호조에 따른 실적 개선 기대가 크고, 10% 수익률로 좋은 성과를 내고 있습니다.\"\n    }\n  ],\n  \"risk_alignment\": \"적극투자형 투자자에게 적합한 포트폴리오로, 수출 의존도가 높은 산업 특성상 글로벌 경기 변동과 무역 환경 변화에 따른 변동성 위험이 존재합니다.\",\n  \"suggestions\": [\n    \"글로벌 무역 환경과 수출 수요 동향을 지속적으로 모니터링할 것\",\n    \"시장 변동성 확대 시 리스크 관리 방안을 마련할 것\",\n    \"포트폴리오 내 다른 산업군과의 분산 투자도 고려할 것\"\n  ],\n  \"confidence\": 0.9,\n  \"sources\": [\n    {\n      \"ticker\": \"005380\",\n      \"title\": \"수출 수요가 두 업종의 실적 기대를 지지\",\n      \"url\": \"https://news.example.com/export-demand\"\n    },\n    {\n      \"ticker\": \"012450\",\n      \"title\": \"수출 수요가 두 업종의 실적 기대를 지지\",\n      \"url\": \"https://news.example.com/export-demand\"\n    }\n  ]\n}",
+        "refusal": null,
+        "reasoning": null
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 338,
+    "completion_tokens": 424,
+    "total_tokens": 762,
+    "cost": 0.0008136,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.0008136,
+      "upstream_inference_prompt_cost": 0.0001352,
+      "upstream_inference_completions_cost": 0.0006784
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}

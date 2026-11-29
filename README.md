@@ -201,7 +201,9 @@ flowchart LR
 
 기사와 주장의 의미적 일치, 숫자가 올바른 종목·기간에 연결됐는지, 사용자에게 유용한 설명인지는 별도의 사람 검토가 필요합니다.
 
-[평가 계약과 smoke report](docs/LLM_EVALUATION.md)는 정상 답변, 가짜 URL·수치, 스키마 오류를 evaluator가 구분하는지 검증합니다. 현재 공개된 smoke 수치는 **실제 운영 LLM 성능이 아닙니다**. 다음 단계에서 동일 평가셋에 Gateway 원본 출력을 저장한 뒤 모델·프롬프트 버전, latency, token, cost와 함께 실제 baseline을 공개합니다.
+[평가 계약과 smoke report](docs/LLM_EVALUATION.md)는 정상 답변, 가짜 URL·수치, 스키마 오류를 evaluator가 구분하는지 검증합니다. smoke 수치는 **실제 운영 LLM 성능이 아닙니다**.
+
+[실제 baseline 리포트](docs/LIVE_BASELINE.md)는 OpenRouter의 GPT-4.1 mini를 합성 사례 3개에 호출한 결과입니다. 구조·URL·숫자 목록 검사는 모두 통과했지만, 입력에 없는 인과 설명과 단정이 발견됐습니다. 응답 보고 비용은 총 **0.0026772 USD**, 평균 처리 시간은 **7.82초**였습니다. 원본 출력과 재채점 명령을 공개하며 전체 운영 파이프라인 평가와 구분합니다.
 
 ---
 
@@ -263,13 +265,13 @@ Portfolio Edition은 전체 재개발 대신 다음 범위에 집중합니다.
 - [x] 팀 결과와 개인 기여를 구분한 포트폴리오 README
 - [x] 고정 평가 계약과 offline evaluator smoke report
 - [x] 샘플 데이터 기반 10분 오프라인 데모
-- [ ] 현재 Gateway 모델의 실제 baseline 평가
-- 실제 호출 실행기는 준비했습니다. [요청 미리보기·원본 출력 수집·평가 방법](docs/LIVE_EVALUATION.md)을 제공하며, 실제 모델 평가는 아직 실행하지 않았습니다.
+- [x] 실제 모델의 소규모 baseline 평가와 원본 출력 공개
+- [OpenRouter 직접 호출 결과](docs/LIVE_BASELINE.md)를 공개했습니다. Gateway·DB·S3를 포함한 전체 운영 경로는 평가하지 않았습니다. [실행 방법](docs/LIVE_EVALUATION.md)도 제공합니다.
 - [ ] 핵심 보안·배포 취약점 보완
 - 인증 개선: 기본 JWT 키 제거, 토큰 용도·발급자·필수 정보 검증 및 명시적 CORS 허용 목록 추가 ([검증 및 적용 조건](docs/AUTH_HARDENING.md)).
 - 배포 제어 개선: SHA 일치, 대상 저장소 확인, 실패 전파와 모의 테스트 추가 ([검증 범위와 미완료 조건](docs/DEPLOYMENT.md)). 실제 서버 배포와 Airflow 이미지 검증은 미완료입니다.
 - [x] 대표 기술 사례 세 개의 근거와 면접 초안 정리
-- [면접 사례 안내](docs/INTERVIEW_CASES.md): 평가 설계, LLM 추적·뉴스 링크 검증, 배포 제어를 다룹니다. 당시 기여와 AI 도구를 활용한 이번 보완을 구분하며, 본인의 설명 연습과 실제 모델 평가는 남아 있습니다.
+- [면접 사례 안내](docs/INTERVIEW_CASES.md): 평가 설계, LLM 추적·뉴스 링크 검증, 배포 제어를 다룹니다. 당시 기여와 AI 도구를 활용한 이번 보완을 구분하며, 본인의 설명 연습과 답변 검토는 남아 있습니다.
 
 ---
 
