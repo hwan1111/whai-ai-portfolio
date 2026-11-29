@@ -161,6 +161,11 @@ def _mean(values: Iterable[float | None]) -> float | None:
     return sum(present) / len(present) if present else None
 
 
+def _reported_sum(values: Iterable[float | None]) -> float | None:
+    present = [value for value in values if value is not None]
+    return sum(present) if present else None
+
+
 def evaluate_case(case: dict[str, Any], prediction: dict[str, Any]) -> CaseEvaluation:
     """Evaluate one prediction against a deterministic case contract."""
     output = prediction.get("output")
@@ -260,15 +265,15 @@ def evaluate_dataset(
             item.required_term_coverage for item in results
         ),
         "latency_ms_avg": _mean(item.latency_ms for item in results),
-        "input_tokens_total": sum(
+        "input_tokens_total": _reported_sum(
             item.input_tokens for item in results if item.input_tokens is not None
-        ) or None,
-        "output_tokens_total": sum(
+        ),
+        "output_tokens_total": _reported_sum(
             item.output_tokens for item in results if item.output_tokens is not None
-        ) or None,
-        "cost_usd_total": sum(
+        ),
+        "cost_usd_total": _reported_sum(
             item.cost_usd for item in results if item.cost_usd is not None
-        ) or None,
+        ),
     }
     return {
         "dataset_name": dataset.get("name", "portfolio-evaluation"),
