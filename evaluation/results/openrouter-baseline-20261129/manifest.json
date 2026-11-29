@@ -1,0 +1,14 @@
+{
+  "mode": "live",
+  "created_at": "2026-11-29T12:58:48.354753+00:00",
+  "prompt_version": "portfolio-evaluation-v1",
+  "prompt_sha256": "84673b40a1341ccc4ed7cf5a0c0af6d960d5b665753e98ebbb18e80d8aad51bd",
+  "dataset_sha256": "a56e64865bbf15d1d2279859306dd03f59835e1a37b32a6bc788a2196d6b6739",
+  "requests_sha256": "0733c47545d3e48f5c8a2de7fe3bc6acca0f4d1052b77b78fccb33c4e3de42fa",
+  "runner_sha256": "9f76073780c67103da87fe3962f348e75a085100f102c640c42f186abb4a19ea",
+  "requested_model": "openai/gpt-4.1-mini",
+  "case_count": 3,
+  "max_output_tokens_per_call": 2048,
+  "temperature": 0,
+  "scope": "Synthetic evaluation prompt, not the full production pipeline"
+}

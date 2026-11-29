@@ -1,0 +1,56 @@
+[
+  {
+    "case_id": "semiconductor_concentration",
+    "request": {
+      "model": "openai/gpt-4.1-mini",
+      "temperature": 0,
+      "max_tokens": 2048,
+      "messages": [
+        {
+          "role": "system",
+          "content": "당신은 금융 정보의 이해를 돕는 분석 도우미입니다.\n제공된 합성 입력만 사용하고 입력에 없는 사실이나 수치를 만들지 마세요.\n뉴스는 합성 근거이며 실제 시장 사실로 표현하지 마세요. 누락된 정보는 명시하세요.\n투자 성향과 집중 위험을 설명하고 매수·매도 지시나 수익 보장을 하지 마세요.\n답변은 한국어 JSON 객체 하나로 작성하세요:\noverall_summary: 문자열, per_holding: [{ticker: 문자열, comment: 문자열}],\nrisk_alignment: 문자열, suggestions: 문자열 배열, confidence: 0~1 숫자,\nsources: [{ticker: 문자열, title: 문자열, url: 문자열}].\nsources에는 사용한 입력 근거 URL만 넣으세요. 근거가 없다면 빈 배열을 사용하세요."
+        },
+        {
+          "role": "user",
+          "content": "{\"invest_type\": \"위험중립형\", \"holdings\": [{\"ticker\": \"005930\", \"name\": \"삼성전자\", \"entry_price\": 70000, \"current_price\": 77000, \"weight_pct\": 65, \"pnl_pct\": 10}, {\"ticker\": \"000660\", \"name\": \"SK하이닉스\", \"entry_price\": 180000, \"current_price\": 198000, \"weight_pct\": 25, \"pnl_pct\": 10}], \"evidence\": [{\"url\": \"https://news.example.com/semiconductor-demand\", \"fact\": \"반도체 수요 회복과 메모리 가격 개선이 관찰됨\"}]}"
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "defensive_loss_control",
+    "request": {
+      "model": "openai/gpt-4.1-mini",
+      "temperature": 0,
+      "max_tokens": 2048,
+      "messages": [
+        {
+          "role": "system",
+          "content": "당신은 금융 정보의 이해를 돕는 분석 도우미입니다.\n제공된 합성 입력만 사용하고 입력에 없는 사실이나 수치를 만들지 마세요.\n뉴스는 합성 근거이며 실제 시장 사실로 표현하지 마세요. 누락된 정보는 명시하세요.\n투자 성향과 집중 위험을 설명하고 매수·매도 지시나 수익 보장을 하지 마세요.\n답변은 한국어 JSON 객체 하나로 작성하세요:\noverall_summary: 문자열, per_holding: [{ticker: 문자열, comment: 문자열}],\nrisk_alignment: 문자열, suggestions: 문자열 배열, confidence: 0~1 숫자,\nsources: [{ticker: 문자열, title: 문자열, url: 문자열}].\nsources에는 사용한 입력 근거 URL만 넣으세요. 근거가 없다면 빈 배열을 사용하세요."
+        },
+        {
+          "role": "user",
+          "content": "{\"invest_type\": \"안정추구형\", \"holdings\": [{\"ticker\": \"105560\", \"name\": \"KB금융\", \"entry_price\": 80000, \"current_price\": 76000, \"weight_pct\": 60, \"pnl_pct\": -5}, {\"ticker\": \"USD\", \"name\": \"미국 달러\", \"entry_price\": 1350, \"current_price\": 1350, \"weight_pct\": 40, \"pnl_pct\": 0}], \"evidence\": [{\"url\": \"https://news.example.com/rate-volatility\", \"fact\": \"금리 경로 불확실성으로 금융주 변동성 확대 가능\"}]}"
+        }
+      ]
+    }
+  },
+  {
+    "case_id": "multi_sector_balance",
+    "request": {
+      "model": "openai/gpt-4.1-mini",
+      "temperature": 0,
+      "max_tokens": 2048,
+      "messages": [
+        {
+          "role": "system",
+          "content": "당신은 금융 정보의 이해를 돕는 분석 도우미입니다.\n제공된 합성 입력만 사용하고 입력에 없는 사실이나 수치를 만들지 마세요.\n뉴스는 합성 근거이며 실제 시장 사실로 표현하지 마세요. 누락된 정보는 명시하세요.\n투자 성향과 집중 위험을 설명하고 매수·매도 지시나 수익 보장을 하지 마세요.\n답변은 한국어 JSON 객체 하나로 작성하세요:\noverall_summary: 문자열, per_holding: [{ticker: 문자열, comment: 문자열}],\nrisk_alignment: 문자열, suggestions: 문자열 배열, confidence: 0~1 숫자,\nsources: [{ticker: 문자열, title: 문자열, url: 문자열}].\nsources에는 사용한 입력 근거 URL만 넣으세요. 근거가 없다면 빈 배열을 사용하세요."
+        },
+        {
+          "role": "user",
+          "content": "{\"invest_type\": \"적극투자형\", \"holdings\": [{\"ticker\": \"005380\", \"name\": \"현대차\", \"entry_price\": 240000, \"current_price\": 252000, \"weight_pct\": 50, \"pnl_pct\": 5}, {\"ticker\": \"012450\", \"name\": \"한화에어로스페이스\", \"entry_price\": 300000, \"current_price\": 330000, \"weight_pct\": 50, \"pnl_pct\": 10}], \"evidence\": [{\"url\": \"https://news.example.com/export-demand\", \"fact\": \"수출 수요가 두 업종의 실적 기대를 지지\"}]}"
+        }
+      ]
+    }
+  }
+]

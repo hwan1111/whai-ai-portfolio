@@ -1,0 +1,46 @@
+{
+  "id": "gen-1795957136-mLR5PrtOFUvX6V3zhCxm",
+  "object": "chat.completion",
+  "created": 1795957136,
+  "model": "openai/gpt-4.1-mini",
+  "provider": "OpenAI",
+  "system_fingerprint": null,
+  "service_tier": "default",
+  "choices": [
+    {
+      "index": 0,
+      "logprobs": null,
+      "finish_reason": "stop",
+      "native_finish_reason": "completed",
+      "message": {
+        "role": "assistant",
+        "content": "{\n  \"overall_summary\": \"현재 포트폴리오는 안정추구형 투자자에게 적합한 구성으로, 금융주 KB금융과 미국 달러 자산으로 분산되어 있습니다. 다만, KB금융 주식은 최근 금리 경로 불확실성으로 인해 변동성이 확대될 가능성이 있어 주가가 하락 중입니다. 미국 달러 자산은 변동성이 적어 안정적인 역할을 하고 있으나, 전체 포트폴리오 내 비중이 40%로 제한적입니다.\",\n  \"per_holding\": [\n    {\n      \"ticker\": \"105560\",\n      \"comment\": \"KB금융은 금리 변동성 확대 가능성으로 주가 하락 압력을 받고 있습니다. 금융주 특성상 금리 환경 변화에 민감하므로 단기 변동성에 대비할 필요가 있습니다.\"\n    },\n    {\n      \"ticker\": \"USD\",\n      \"comment\": \"미국 달러는 현재 가격 변동이 없으며, 안정적인 자산으로 포트폴리오 내 위험 완화에 기여하고 있습니다.\"\n    }\n  ],\n  \"risk_alignment\": \"안정추구형 투자자에게는 변동성이 큰 금융주 비중이 다소 높아 위험이 일부 존재합니다. 달러 자산 비중이 안정성을 높이나, 전체 포트폴리오 내 위험 분산을 위해 추가적인 안전자산 고려가 필요할 수 있습니다.\",\n  \"suggestions\": [\n    \"금리 변동성에 따른 금융주 리스크를 모니터링하며 필요 시 비중 조절 검토\",\n    \"안정성을 높이기 위해 채권이나 금 등 추가 안전자산 편입 고려\",\n    \"시장 변동성 확대 시 포트폴리오 리밸런싱 계획 수립\"\n  ],\n  \"confidence\": 0.8,\n  \"sources\": [\n    {\n      \"ticker\": \"105560\",\n      \"title\": \"금리 경로 불확실성으로 금융주 변동성 확대 가능\",\n      \"url\": \"https://news.example.com/rate-volatility\"\n    }\n  ]\n}",
+        "refusal": null,
+        "reasoning": null
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 336,
+    "completion_tokens": 456,
+    "total_tokens": 792,
+    "cost": 0.000864,
+    "is_byok": false,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "cache_write_tokens": 0,
+      "audio_tokens": 0,
+      "video_tokens": 0
+    },
+    "cost_details": {
+      "upstream_inference_cost": 0.000864,
+      "upstream_inference_prompt_cost": 0.0001344,
+      "upstream_inference_completions_cost": 0.0007296
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "image_tokens": 0,
+      "audio_tokens": 0
+    }
+  }
+}
