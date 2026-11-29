@@ -13,6 +13,7 @@ def test_offline_portfolio_demo(tmp_path):
     result = subprocess.run(
         [
             sys.executable,
+            "-S",  # No site-packages: demo must work on a fresh Python install.
             "script/run_portfolio_demo.py",
             "--out-dir",
             str(tmp_path),
