@@ -223,6 +223,7 @@ model/llm/prompts/dart_summarization.yaml
 !docs/LLM_EVALUATION.md
 !docs/DEMO.md
 !docs/AUTH_HARDENING.md
+!docs/EVALUATION_CASE_STUDY.md
 !demo/
 !demo/portfolio_input.json
 !demo/mock_portfolio_output.json
