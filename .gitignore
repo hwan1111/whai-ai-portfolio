@@ -212,3 +212,12 @@ coverage/
 # 임시 모델 작업 스크립트
 model/_*.py
 model/llm/prompts/dart_summarization.yaml
+
+# Portfolio Edition의 작고 재현 가능한 평가 근거는 추적한다.
+!evaluation/
+!evaluation/portfolio_eval_set.json
+!evaluation/evaluator_smoke_outputs.json
+!evaluation/results/
+!evaluation/results/evaluator_smoke.json
+!docs/
+!docs/LLM_EVALUATION.md

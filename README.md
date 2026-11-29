@@ -191,7 +191,7 @@ MLflow Gateway가 OpenRouter의 web search server tool을 지원하지 않는 �
 
 ### Portfolio Edition에서 보완 중인 평가
 
-기존 프로젝트는 LLM 기능에 비해 재현 가능한 정량 평가 자료가 부족했습니다. 이 저장소에서는 작은 고정 평가셋을 기준으로 다음을 추가할 예정입니다.
+기존 프로젝트는 LLM 기능에 비해 재현 가능한 정량 평가 자료가 부족했습니다. 이 저장소에서는 합성 포트폴리오로 구성한 작은 고정 평가셋과 외부 API가 필요 없는 deterministic evaluator를 추가했습니다.
 
 - schema success rate
 - citation precision·recall
@@ -200,7 +200,7 @@ MLflow Gateway가 OpenRouter의 web search server tool을 지원하지 않는 �
 - 요청당 latency와 token cost
 - 실패 유형과 graceful degradation 결과
 
-평가 결과가 생성되기 전에는 개선율이나 정확도를 추정해 기재하지 않습니다.
+[평가 계약과 smoke report](docs/LLM_EVALUATION.md)는 정상 답변, 가짜 URL·수치, 스키마 오류를 evaluator가 구분하는지 검증합니다. 현재 공개된 smoke 수치는 **실제 운영 LLM 성능이 아닙니다**. 다음 단계에서 동일 평가셋에 Gateway 원본 출력을 저장한 뒤 모델·프롬프트 버전, latency, token, cost와 함께 실제 baseline을 공개합니다.
 
 ---
 
@@ -246,8 +246,9 @@ docs/              모델·MLflow·CI/CD 상세 문서
 Portfolio Edition은 전체 재개발 대신 다음 범위에 집중합니다.
 
 - [x] 팀 결과와 개인 기여를 구분한 포트폴리오 README
+- [x] 고정 평가 계약과 offline evaluator smoke report
 - [ ] 샘플 데이터 기반 10분 데모
-- [ ] 고정 LLM evaluation set과 평가 리포트
+- [ ] 현재 Gateway 모델의 실제 baseline 평가
 - [ ] 핵심 보안·배포 취약점 보완
 - [ ] 대표 장애 해결 사례와 면접용 기술 문서
 
@@ -256,6 +257,7 @@ Portfolio Edition은 전체 재개발 대신 다음 범위에 집중합니다.
 ## 10. 관련 문서
 
 - [프로젝트 전체 설명과 AI 워크플로](Submit.md)
+- [LLM 평가 계약과 재현 가능한 smoke report](docs/LLM_EVALUATION.md)
 - [종목별 모델 구조와 평가](docs/model_summary.md)
 - [MLflow 워크플로](docs/MLFLOW_WORKFLOW.md)
 - [CI/CD 구성](docs/CI_CD_SETUP.md)
