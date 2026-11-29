@@ -15,8 +15,9 @@ MLflow Gateway 는 OpenRouter 의 `openrouter:web_search` server tool 을 요청
   - 키 미설정 / 네트워크 / 파싱 실패 등 어떤 단계든 실패하면 빈 리스트를 반환해
     호출 측(포트폴리오 분석)이 graceful 하게 degrade 하도록 한다.
 
-보안(.claude/rules/security.md): 종목 티커/종목명만 전송하며 보유 수량·평가액 등 원본
-PII 는 전송하지 않는다.
+외부 검색에는 종목 티커/종목명과 분석 본문을 전송한다. 원본 holdings 객체는
+전송하지 않지만 분석 본문에는 개인화된 수치가 포함될 수 있다.
+trace에는 수량·평가액·분석 본문 대신 건수와 모델·사용량만 기록한다.
 """
 
 import json
@@ -30,6 +31,7 @@ import httpx
 import mlflow
 import yaml
 from dotenv import load_dotenv
+from src.llm_utils.metadata_span import metadata_span
 
 logger = logging.getLogger(__name__)
 
@@ -238,11 +240,10 @@ def find_news_evidence(
     try:
         return _find_news_evidence_traced(holdings, analysis, max_sources)
     except Exception as e:  # noqa: BLE001
-        logger.warning("근거 뉴스 검색 중 예외 (분석은 유지): %s", e)
+        logger.warning("근거 뉴스 검색 중 예외 (분석은 유지, type=%s)", type(e).__name__)
         return []
 
 
-@mlflow.trace
 def _find_news_evidence_traced(
     holdings: list[dict[str, str]],
     analysis: Optional[dict[str, Any]],
@@ -250,8 +251,7 @@ def _find_news_evidence_traced(
 ) -> list[dict[str, str]]:
     """실제 OpenRouter web search 호출 (MLflow 트레이스 대상)
 
-    보안: api_key 는 @mlflow.trace 가 인자를 span input 으로 기록하므로 인자로 받지 않고
-    함수 내부에서 환경변수로 직접 읽는다(트레이스에 키가 노출되지 않도록).
+    자동 함수 인자 추적 없이 허용 목록의 운영 metadata만 수동 span에 기록한다.
     """
     api_key = os.getenv("OPENROUTER_API_KEY", "")
     base_url = os.getenv("OPENROUTER_BASE_URL", DEFAULT_BASE_URL)
@@ -275,16 +275,16 @@ def _find_news_evidence_traced(
     }
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
 
-    with mlflow.start_span(name="news_evidence_search") as span:
-        # 보안: 티커만 기록 (보유 수량·평가액 등 PII 미기록)
-        span.set_inputs({"tickers": [h["ticker"] for h in holdings], "model": model})
+    with metadata_span("news_evidence_search") as span:
+        # 보안: 종목 수와 모델만 기록
+        span.set_inputs({"holding_count": len(holdings), "model": model})
 
         with httpx.Client(timeout=TIMEOUT_SECONDS) as client:
             response = client.post(f"{base_url}/chat/completions", json=body, headers=headers)
         if response.status_code != 200:
             logger.warning(
-                "근거 뉴스 검색 실패 (status=%s): %s",
-                response.status_code, response.text[:300],
+                "근거 뉴스 검색 실패 (status=%s)",
+                response.status_code,
             )
             span.set_outputs({"sources_count": 0})
             return []
@@ -295,6 +295,9 @@ def _find_news_evidence_traced(
 
         sources = _parse_sources(message.get("content", ""))
         valid_urls = _annotation_urls(annotations)
+        if not valid_urls:
+            span.set_outputs({"sources_count": 0})
+            return []
         if valid_urls:
             # 모델 JSON 의 url 을 실제 인용 url 과 교차검증 → 환각 링크 제거.
             # 교차검증 결과가 비면 annotations 만으로 fallback (ticker 없음).
