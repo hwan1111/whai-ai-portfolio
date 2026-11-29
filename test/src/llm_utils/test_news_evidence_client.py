@@ -3,6 +3,7 @@
 OpenRouter HTTP 호출은 모두 mock 하며 실제 네트워크 호출은 발생하지 않는다.
 """
 
+import json
 from unittest.mock import MagicMock
 
 import pytest
@@ -134,12 +135,45 @@ def test_find_news_evidence_dedupes_and_limits(monkeypatch):
         '{"ticker":"A","title":"dup","url":"https://a.com"},'
         '{"ticker":"B","title":"t2","url":"https://b.com"}]'
     )
-    # annotations 없음 → 교차검증 생략, 모델 JSON 그대로 사용
-    _patch_httpx(monkeypatch, _mock_response(content=content, annotations=None))
+    annotations = [
+        {"type": "url_citation", "url_citation": {"url": url}}
+        for url in ("https://a.com", "https://b.com")
+    ]
+    _patch_httpx(monkeypatch, _mock_response(content=content, annotations=annotations))
 
     out = find_news_evidence([{"ticker": "A", "name": "A"}], max_sources=1)
     assert len(out) == 1
     assert out[0]["url"] == "https://a.com"
+
+
+@pytest.mark.parametrize("annotations", [None, [], [{"type": "other"}]])
+def test_unverified_source_is_rejected(monkeypatch, annotations):
+    monkeypatch.setenv("OPENROUTER_API_KEY", "synthetic-key")
+    _patch_httpx(monkeypatch, _mock_response(
+        content='[{"ticker":"A","title":"unverified","url":"https://invented.example"}]',
+        annotations=annotations,
+    ))
+    assert find_news_evidence([{"ticker": "A", "name": "A"}]) == []
+
+
+@pytest.mark.parametrize("fails", [False, True])
+def test_persisted_news_trace_excludes_private_analysis(monkeypatch, tmp_path, fails):
+    monkeypatch.setenv("MLFLOW_TRACKING_URI", f"file://{tmp_path / 'mlruns'}")
+    monkeypatch.setenv("MLFLOW_ENABLE_ASYNC_TRACE_LOGGING", "false")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "PRIVATE_API_SENTINEL")
+    client = _patch_httpx(monkeypatch, _mock_response(content="[]", annotations=[]))
+    if fails:
+        client.post.side_effect = RuntimeError("PRIVATE_ERROR_SENTINEL")
+    assert find_news_evidence(
+        [{"ticker": "A", "name": "PRIVATE_HOLDING_SENTINEL"}],
+        analysis={"overall_summary": "PRIVATE_ANALYSIS_SENTINEL"},
+    ) == []
+    trace = nec.mlflow.get_trace(nec.mlflow.get_last_active_trace_id(), flush=True)
+    assert trace is not None
+    serialized = json.dumps(trace.to_dict(), ensure_ascii=False)
+    for private in ("PRIVATE_API_SENTINEL", "PRIVATE_ERROR_SENTINEL",
+                    "PRIVATE_HOLDING_SENTINEL", "PRIVATE_ANALYSIS_SENTINEL"):
+        assert private not in serialized
 
 
 def test_find_news_evidence_renders_analysis_into_prompt(monkeypatch):

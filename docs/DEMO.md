@@ -6,6 +6,10 @@
 python script/run_portfolio_demo.py
 ```
 
+Python 3.10 이상이 필요하며 데모를 위해 requirements.txt를 설치할 필요는 없습니다.
+외부 패키지가 로드되지 않는 조건은 `python -S script/run_portfolio_demo.py`로 검증합니다.
+패키지 초기화가 Gateway/MLflow를 즉시 불러오던 문제를 수정해, 필요한 서비스 클래스를 사용하는 시점에만 로드합니다.
+
 실행 흐름은 다음과 같습니다.
 
 1. 합성 포트폴리오와 뉴스 근거를 로드합니다.

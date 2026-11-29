@@ -61,7 +61,7 @@ WHAi는 이를 하나의 흐름으로 연결했습니다.
 - 종목별 코멘트
 - 투자 성향과 위험 수준의 정합성
 - 주의사항과 개선 제안
-- 분석을 뒷받침하는 최신 뉴스 링크
+- 분석 생성 이후 검색한 관련 최신 뉴스 링크 (본문의 직접 인용 근거와 구분)
 
 ### AI 운영 자동화
 
@@ -130,15 +130,15 @@ flowchart LR
 #### 2) 개인화 포트폴리오 LLM 분석
 
 - 투자 성향, 종목별 진입가·현재가·손익·최근 뉴스를 일관된 payload로 구성
-- LLM 출력 계약을 필수 JSON schema로 검증
+- 운영 응답의 JSON 파싱과 필수 키 존재 확인 (별도 평가기는 타입·범위도 검사)
 - 분석 실패가 사용자 스냅샷 저장 실패로 전파되지 않도록 트랜잭션 경계 분리
 - 보유 수량과 평가액 등 민감 정보를 trace 입력에서 제외
 
 근거: [PR #22](https://github.com/hwan1111/whai/pull/22), [PR #28](https://github.com/hwan1111/whai/pull/28)
 
-#### 3) 근거 뉴스 검증
+#### 3) 관련 뉴스 링크 대조
 
-MLflow Gateway가 OpenRouter의 web search server tool을 지원하지 않는 제약이 있었습니다. 검색만 별도 OpenRouter client로 분리하고, 모델이 생성한 URL을 실제 응답 annotation과 대조해 확인된 링크만 결과에 포함했습니다.
+당시 PR에는 MLflow Gateway가 OpenRouter의 web search server tool을 거부한 제약이 기록돼 있습니다. 검색만 별도 OpenRouter client로 분리하고 URL을 응답 annotation과 대조했습니다. Portfolio Edition에서는 annotation이 없는 경우의 검증 우회도 제거했습니다. 이는 링크가 인용 목록에 있는지 확인하는 기능이며, 뉴스가 분석의 모든 주장을 입증한다는 뜻은 아닙니다.
 
 근거: [PR #34](https://github.com/hwan1111/whai/pull/34)
 
@@ -263,9 +263,12 @@ Portfolio Edition은 전체 재개발 대신 다음 범위에 집중합니다.
 - [x] 고정 평가 계약과 offline evaluator smoke report
 - [x] 샘플 데이터 기반 10분 오프라인 데모
 - [ ] 현재 Gateway 모델의 실제 baseline 평가
+- 실제 호출 실행기는 준비했습니다. [요청 미리보기·원본 출력 수집·평가 방법](docs/LIVE_EVALUATION.md)을 제공하며, 실제 모델 평가는 아직 실행하지 않았습니다.
 - [ ] 핵심 보안·배포 취약점 보완
-- 인증 개선: 기본 JWT 키 제거, 토큰 용도·발급자·필수 정보 검증 추가 ([검증 및 적용 조건](docs/AUTH_HARDENING.md)). CORS와 배포 보완은 진행 예정입니다.
+- 인증 개선: 기본 JWT 키 제거, 토큰 용도·발급자·필수 정보 검증 및 명시적 CORS 허용 목록 추가 ([검증 및 적용 조건](docs/AUTH_HARDENING.md)).
+- 배포 제어 개선: SHA 일치, 대상 저장소 확인, 실패 전파와 모의 테스트 추가 ([검증 범위와 미완료 조건](docs/DEPLOYMENT.md)). 실제 서버 배포와 Airflow 이미지 검증은 미완료입니다.
 - [ ] 대표 장애 해결 사례와 면접용 기술 문서
+- [추적 데이터·뉴스 링크 검증 사례](docs/LLM_RELIABILITY_CASE.md): 원본 PR 근거와 이번 보완에서 재현한 실패를 구분했습니다. 실제 운영 장애 성과로 주장하지 않습니다.
 
 ---
 
