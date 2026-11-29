@@ -223,6 +223,8 @@ model/llm/prompts/dart_summarization.yaml
 !docs/LLM_EVALUATION.md
 !docs/DEMO.md
 !docs/AUTH_HARDENING.md
+!docs/EVALUATION_CASE_STUDY.md
+!docs/INTERVIEW_CASES.md
 !docs/DEPLOYMENT.md
 !docs/LIVE_EVALUATION.md
 !docs/LLM_RELIABILITY_CASE.md

@@ -187,18 +187,19 @@ flowchart LR
 
 ### 팀 모델링 결과
 
-10개 종목에 종목별 모델을 선택했으며, 문서화된 평가 구간에서 신한지주 모델의 MAPE가 2.36%로 가장 낮았습니다. 이 수치는 **팀 모델링 결과**이며 제 개인 모델 성과로 주장하지 않습니다. 모델·피처·종목별 결과와 한계는 [모델 문서](docs/model_summary.md)에 정리되어 있습니다.
+종목별 예측 모델 실험은 팀 모델링 담당자의 성과이며 제 개인 모델 성과로 주장하지 않습니다. 당시 보고된 모델·피처·종목별 결과는 [팀 모델 문서](docs/model_summary.md)에 보존했습니다. Portfolio Edition에서는 해당 학습과 평가를 재실행하지 않았으므로, 과거 문서의 수치를 이번에 검증한 성능으로 제시하지 않습니다.
 
 ### Portfolio Edition에서 보완 중인 평가
 
 기존 프로젝트는 LLM 기능에 비해 재현 가능한 정량 평가 자료가 부족했습니다. 이 저장소에서는 합성 포트폴리오로 구성한 작은 고정 평가셋과 외부 API가 필요 없는 deterministic evaluator를 추가했습니다.
 
-- schema success rate
-- citation precision·recall
-- 금융 수치 보존율
-- 근거–답변 일치도
-- 요청당 latency와 token cost
-- 실패 유형과 graceful degradation 결과
+- 출력 구조 검사 통과율
+- 허용 URL 목록 기준 citation precision·recall
+- 답변에서 추출한 숫자와 허용 숫자 목록의 일치 여부
+- 필수 표현 포함 여부 (의미적 정확성과 구분)
+- 실제 호출 시 처리 시간·사용량·공급자가 보고한 비용 수집
+
+기사와 주장의 의미적 일치, 숫자가 올바른 종목·기간에 연결됐는지, 사용자에게 유용한 설명인지는 별도의 사람 검토가 필요합니다.
 
 [평가 계약과 smoke report](docs/LLM_EVALUATION.md)는 정상 답변, 가짜 URL·수치, 스키마 오류를 evaluator가 구분하는지 검증합니다. 현재 공개된 smoke 수치는 **실제 운영 LLM 성능이 아닙니다**. 다음 단계에서 동일 평가셋에 Gateway 원본 출력을 저장한 뒤 모델·프롬프트 버전, latency, token, cost와 함께 실제 baseline을 공개합니다.
 
@@ -267,13 +268,15 @@ Portfolio Edition은 전체 재개발 대신 다음 범위에 집중합니다.
 - [ ] 핵심 보안·배포 취약점 보완
 - 인증 개선: 기본 JWT 키 제거, 토큰 용도·발급자·필수 정보 검증 및 명시적 CORS 허용 목록 추가 ([검증 및 적용 조건](docs/AUTH_HARDENING.md)).
 - 배포 제어 개선: SHA 일치, 대상 저장소 확인, 실패 전파와 모의 테스트 추가 ([검증 범위와 미완료 조건](docs/DEPLOYMENT.md)). 실제 서버 배포와 Airflow 이미지 검증은 미완료입니다.
-- [ ] 대표 장애 해결 사례와 면접용 기술 문서
-- [추적 데이터·뉴스 링크 검증 사례](docs/LLM_RELIABILITY_CASE.md): 원본 PR 근거와 이번 보완에서 재현한 실패를 구분했습니다. 실제 운영 장애 성과로 주장하지 않습니다.
+- [x] 대표 기술 사례 세 개의 근거와 면접 초안 정리
+- [면접 사례 안내](docs/INTERVIEW_CASES.md): 평가 설계, LLM 추적·뉴스 링크 검증, 배포 제어를 다룹니다. 당시 기여와 AI 도구를 활용한 이번 보완을 구분하며, 본인의 설명 연습과 실제 모델 평가는 남아 있습니다.
 
 ---
 
 ## 11. 관련 문서
 
+- [면접 사례 세 개와 기여 근거](docs/INTERVIEW_CASES.md)
+- [개방형 답변의 평가 기준 설계 회고](docs/EVALUATION_CASE_STUDY.md)
 - [프로젝트 전체 설명과 AI 워크플로](Submit.md)
 - [자격증명 없는 10분 오프라인 데모](docs/DEMO.md)
 - [LLM 평가 계약과 재현 가능한 smoke report](docs/LLM_EVALUATION.md)
