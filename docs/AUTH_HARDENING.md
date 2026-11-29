@@ -29,8 +29,16 @@ pytest -q test/backend test/src/llm_utils test/script/test_portfolio_demo.py
 
 JWT 라이브러리의 `issuer`와 `require_*` 옵션 동작은 [python-jose 구현](https://github.com/mpdavis/python-jose/blob/master/jose/jwt.py)을 참고했다.
 
+## CORS 허용 목록
+
+`CORS_ALLOWED_ORIGINS`에 프론트엔드의 origin을 쉼표로 구분해 지정한다. 예: `http://localhost:3000,https://app.example.com`. 끝의 슬래시나 경로는 넣지 않는다. 미설정 시 교차 출처를 허용하지 않으며, 동일 출처 요청에는 CORS 설정이 필요하지 않다. `.env.example`에는 로컬 개발용 주소만 제시한다.
+
+전체 출처를 허용하던 설정을 제거하고, 인증 정보가 포함된 요청을 명시된 출처에만 허용한다. 메서드와 요청 헤더도 명시한다. 프리플라이트 OPTIONS와 실제 GET 응답으로 허용 출처, 유사 도메인, 다른 scheme/port, null 출처를 검증했다. 잘못된 설정은 시작 시 거부한다. `pytest -q test/backend` 결과: 44 passed.
+
+CORS는 브라우저의 응답 접근 정책이다. 비브라우저 요청 차단이나 인증을 대신하지 않으며, 허용되지 않은 단순 요청도 서버에 도달할 수 있다. 서버의 JWT 인증은 계속 필요하다. 운영 프론트엔드 주소는 배포 환경에서 직접 지정해야 한다.
+
 ## 남은 범위
 
-refresh token 회전·폐기 저장소, 계정 삭제/비밀번호 변경 후 기존 토큰 폐기, 명시적 CORS 허용 목록, 배포 SHA 고정과 상태 점검 실패 전파는 별도 개선 대상이다. 키를 소스에서 제거했다고 이미 배포된 키가 교체되는 것은 아니다.
+refresh token 회전·폐기 저장소, 계정 삭제/비밀번호 변경 후 기존 토큰 폐기, 배포 SHA 고정과 상태 점검 실패 전파는 별도 개선 대상이다. 키를 소스에서 제거했다고 이미 배포된 키가 교체되는 것은 아니다.
 
 면접 설명의 핵심: “어떤 입력을 신뢰했는가 → 왜 충분하지 않았는가 → 공통 검증 경계를 어떻게 바꿨는가 → 어떤 반례로 확인했는가 → 기존 사용자에게 어떤 영향이 있는가.”
