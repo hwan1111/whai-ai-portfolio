@@ -224,6 +224,8 @@ model/llm/prompts/dart_summarization.yaml
 !docs/DEMO.md
 !docs/AUTH_HARDENING.md
 !docs/DEPLOYMENT.md
+!docs/LIVE_EVALUATION.md
+evaluation/runs/
 !demo/
 !demo/portfolio_input.json
 !demo/mock_portfolio_output.json

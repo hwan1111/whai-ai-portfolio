@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import shlex
 from pathlib import Path
 from typing import Any
 
@@ -32,7 +33,11 @@ def _optional_number(value: Any, suffix: str = "") -> str:
     return "N/A" if value is None else f"{value}{suffix}"
 
 
-def render_markdown(result: dict[str, Any], title: str) -> str:
+def render_markdown(result: dict[str, Any], title: str, paths=None) -> str:
+    paths = paths or (
+        "evaluation/portfolio_eval_set.json", "evaluation/evaluator_smoke_outputs.json",
+        "evaluation/results/evaluator_smoke.json", "docs/LLM_EVALUATION.md",
+    )
     summary = result["summary"]
     source = result["prediction_source"]
     is_fixture = source == "curated_evaluator_smoke_fixture"
@@ -50,6 +55,13 @@ def render_markdown(result: dict[str, Any], title: str) -> str:
             "> **범위 주의:** 이 결과는 평가기가 정상·환각·스키마 오류를 구분하는지",
             "> 확인하는 curated smoke fixture입니다. 실제 운영 LLM의 품질 점수가 아닙니다.",
             "> 실제 모델 출력은 동일한 JSON 계약으로 별도 실행해 비교해야 합니다.",
+            "",
+        ])
+    else:
+        lines.extend([
+            "> 합성 입력에 대한 제한된 평가입니다. 실제 투자 성과나 전체 운영 파이프라인의 품질을 의미하지 않습니다.",
+            "> URL/수치 검사는 입력 목록과의 일치 검사이며 문맥상 사실성 검증을 대신하지 않습니다.",
+            "> 비용은 응답에 보고된 값의 합계이며, 누락된 사용량·비용은 0으로 추정하지 않습니다.",
             "",
         ])
 
@@ -97,10 +109,10 @@ def render_markdown(result: dict[str, Any], title: str) -> str:
         "",
         "```bash",
         "python script/evaluate_portfolio_outputs.py \\",
-        "  --dataset evaluation/portfolio_eval_set.json \\",
-        "  --outputs evaluation/evaluator_smoke_outputs.json \\",
-        "  --json-out evaluation/results/evaluator_smoke.json \\",
-        "  --markdown-out docs/LLM_EVALUATION.md",
+        f"  --dataset {shlex.quote(str(paths[0]))} \\",
+        f"  --outputs {shlex.quote(str(paths[1]))} \\",
+        f"  --json-out {shlex.quote(str(paths[2]))} \\",
+        f"  --markdown-out {shlex.quote(str(paths[3]))}",
         "```",
         "",
         "## Next evidence required",
@@ -134,7 +146,7 @@ def main() -> int:
         json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     args.markdown_out.write_text(
-        render_markdown(result, args.title), encoding="utf-8"
+        render_markdown(result, args.title, (args.dataset, args.outputs, args.json_out, args.markdown_out)), encoding="utf-8"
     )
     print(json.dumps(result["summary"], ensure_ascii=False, indent=2))
     return 0

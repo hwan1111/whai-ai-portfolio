@@ -263,6 +263,7 @@ Portfolio Edition은 전체 재개발 대신 다음 범위에 집중합니다.
 - [x] 고정 평가 계약과 offline evaluator smoke report
 - [x] 샘플 데이터 기반 10분 오프라인 데모
 - [ ] 현재 Gateway 모델의 실제 baseline 평가
+- 실제 호출 실행기는 준비했습니다. [요청 미리보기·원본 출력 수집·평가 방법](docs/LIVE_EVALUATION.md)을 제공하며, 실제 모델 평가는 아직 실행하지 않았습니다.
 - [ ] 핵심 보안·배포 취약점 보완
 - 인증 개선: 기본 JWT 키 제거, 토큰 용도·발급자·필수 정보 검증 및 명시적 CORS 허용 목록 추가 ([검증 및 적용 조건](docs/AUTH_HARDENING.md)).
 - 배포 제어 개선: SHA 일치, 대상 저장소 확인, 실패 전파와 모의 테스트 추가 ([검증 범위와 미완료 조건](docs/DEPLOYMENT.md)). 실제 서버 배포와 Airflow 이미지 검증은 미완료입니다.
