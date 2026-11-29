@@ -221,3 +221,8 @@ model/llm/prompts/dart_summarization.yaml
 !evaluation/results/evaluator_smoke.json
 !docs/
 !docs/LLM_EVALUATION.md
+!docs/DEMO.md
+!demo/
+!demo/portfolio_input.json
+!demo/mock_portfolio_output.json
+demo/output/

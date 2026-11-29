@@ -62,6 +62,32 @@ def test_parse_llm_response_raises_when_no_json_object():
         _parse_llm_response("분석 불가")
 
 
+# ── prompt loading ──────────────────────────────────────────────────
+
+
+def test_load_prompt_falls_back_to_local_yaml(monkeypatch, tmp_path):
+    prompt_file = tmp_path / "portfolio_analysis.yaml"
+    prompt_file.write_text(
+        'system: "근거 중심으로 분석하세요."\n'
+        'template: |\n'
+        '  투자 성향: {invest_type}\n'
+        '  보유 종목: {holdings_json}\n',
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(
+        pa.mlflow.genai,
+        "load_prompt",
+        MagicMock(side_effect=RuntimeError("registry unavailable")),
+    )
+    monkeypatch.setattr(pa, "_LOCAL_PROMPT_YAML", prompt_file)
+
+    system, template = pa._load_prompt()
+
+    assert system == "근거 중심으로 분석하세요."
+    assert "{invest_type}" in template
+    assert "{holdings_json}" in template
+
+
 # ── aggregate_holdings (calcTotals/buildAiHtml 포팅) ─────────────────
 
 
