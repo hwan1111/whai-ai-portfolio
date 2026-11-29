@@ -30,7 +30,7 @@ jobs:
       - name: Run backend tests
         run: |
           if [ -d "test/backend" ]; then
-            pytest test/backend test/src/llm_utils test/script/test_portfolio_demo.py -v --cov=backend --cov-report=xml
+            pytest test/backend test/src/llm_utils test/script/test_portfolio_demo.py test/script/test_deploy_release.py -v --cov=backend --cov-report=xml
           else
             echo "⚠ test/backend directory not found, skipping tests"
             python -m py_compile backend/main.py 2>/dev/null || echo "Backend import check skipped"
