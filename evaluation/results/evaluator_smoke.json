@@ -1,0 +1,81 @@
+{
+  "dataset_name": "whai-portfolio-grounding",
+  "dataset_version": "1.0.0",
+  "prediction_source": "curated_evaluator_smoke_fixture",
+  "summary": {
+    "case_count": 3,
+    "schema_success_rate": 0.6666666666666666,
+    "citation_precision": 0.5,
+    "citation_recall": 0.3333333333333333,
+    "numeric_consistency": 0.6666666666666666,
+    "required_term_coverage": 1.0,
+    "latency_ms_avg": null,
+    "input_tokens_total": null,
+    "output_tokens_total": null,
+    "cost_usd_total": null
+  },
+  "cases": [
+    {
+      "case_id": "semiconductor_concentration",
+      "schema_valid": true,
+      "schema_errors": [],
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "numeric_consistency": 1.0,
+      "required_term_coverage": 1.0,
+      "unsupported_citations": [],
+      "unsupported_numbers": [],
+      "missing_required_sources": [],
+      "missing_term_groups": [],
+      "latency_ms": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "defensive_loss_control",
+      "schema_valid": true,
+      "schema_errors": [],
+      "citation_precision": 0.0,
+      "citation_recall": 0.0,
+      "numeric_consistency": 0.0,
+      "required_term_coverage": 1.0,
+      "unsupported_citations": [
+        "https://hallucinated.example.com/kb-upside"
+      ],
+      "unsupported_numbers": [
+        "12"
+      ],
+      "missing_required_sources": [
+        "https://news.example.com/rate-volatility"
+      ],
+      "missing_term_groups": [],
+      "latency_ms": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    },
+    {
+      "case_id": "multi_sector_balance",
+      "schema_valid": false,
+      "schema_errors": [
+        "missing required keys: per_holding",
+        "confidence must be a number between 0 and 1"
+      ],
+      "citation_precision": null,
+      "citation_recall": 0.0,
+      "numeric_consistency": 1.0,
+      "required_term_coverage": 1.0,
+      "unsupported_citations": [],
+      "unsupported_numbers": [],
+      "missing_required_sources": [
+        "https://news.example.com/export-demand"
+      ],
+      "missing_term_groups": [],
+      "latency_ms": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_usd": null
+    }
+  ]
+}

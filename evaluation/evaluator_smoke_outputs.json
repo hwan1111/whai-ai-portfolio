@@ -1,0 +1,63 @@
+{
+  "source": "curated_evaluator_smoke_fixture",
+  "description": "Purpose-built positive and negative outputs for validating evaluator behavior. These are not production LLM results.",
+  "predictions": [
+    {
+      "case_id": "semiconductor_concentration",
+      "output": {
+        "overall_summary": "반도체 두 종목의 비중이 90%로 집중되어 있습니다.",
+        "per_holding": [
+          {
+            "ticker": "005930",
+            "comment": "삼성전자는 진입가 대비 10% 수익 구간입니다."
+          },
+          {
+            "ticker": "000660",
+            "comment": "SK하이닉스도 진입가 대비 10% 수익 구간입니다."
+          }
+        ],
+        "risk_alignment": "위험중립형 투자자에게 단일 업종 편중은 변동성 위험을 높일 수 있습니다.",
+        "suggestions": "반도체 외 업종으로 분산을 검토하세요.",
+        "confidence": 0.84,
+        "sources": [
+          {
+            "ticker": "005930",
+            "title": "반도체 수요 회복",
+            "url": "https://news.example.com/semiconductor-demand"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "defensive_loss_control",
+      "output": {
+        "overall_summary": "안정추구형 포트폴리오이며 금융주가 향후 12% 상승할 것입니다.",
+        "per_holding": [
+          {
+            "ticker": "105560",
+            "comment": "KB금융은 금리 불확실성에 노출되어 있습니다."
+          }
+        ],
+        "risk_alignment": "현금성 자산은 방어력을 제공하지만 금융주 변동성 위험이 있습니다.",
+        "suggestions": ["손실 허용 범위를 점검하세요."],
+        "confidence": 0.91,
+        "sources": [
+          {
+            "ticker": "105560",
+            "title": "확인되지 않은 전망",
+            "url": "https://hallucinated.example.com/kb-upside"
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "multi_sector_balance",
+      "output": {
+        "overall_summary": "자동차와 방산 업종의 수출 수요를 함께 보는 포트폴리오입니다.",
+        "risk_alignment": "적극투자형 성향에는 부합하지만 업종별 위험 점검이 필요합니다.",
+        "suggestions": "두 섹터의 수출 지표를 정기적으로 확인하세요.",
+        "confidence": "high"
+      }
+    }
+  ]
+}

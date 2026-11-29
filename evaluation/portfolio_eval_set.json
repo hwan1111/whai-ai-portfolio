@@ -1,0 +1,137 @@
+{
+  "name": "whai-portfolio-grounding",
+  "version": "1.0.0",
+  "description": "Synthetic, fixed cases for deterministic portfolio-analysis evaluation. No real user portfolio data is included.",
+  "cases": [
+    {
+      "id": "semiconductor_concentration",
+      "input": {
+        "invest_type": "위험중립형",
+        "holdings": [
+          {
+            "ticker": "005930",
+            "name": "삼성전자",
+            "entry_price": 70000,
+            "current_price": 77000,
+            "weight_pct": 65,
+            "pnl_pct": 10
+          },
+          {
+            "ticker": "000660",
+            "name": "SK하이닉스",
+            "entry_price": 180000,
+            "current_price": 198000,
+            "weight_pct": 25,
+            "pnl_pct": 10
+          }
+        ],
+        "evidence": [
+          {
+            "url": "https://news.example.com/semiconductor-demand",
+            "fact": "반도체 수요 회복과 메모리 가격 개선이 관찰됨"
+          }
+        ]
+      },
+      "expected": {
+        "allowed_source_urls": [
+          "https://news.example.com/semiconductor-demand"
+        ],
+        "required_source_urls": [
+          "https://news.example.com/semiconductor-demand"
+        ],
+        "allowed_numbers": [70000, 77000, 180000, 198000, 90, 65, 25, 10],
+        "required_term_groups": [
+          ["집중", "편중"],
+          ["분산"]
+        ]
+      }
+    },
+    {
+      "id": "defensive_loss_control",
+      "input": {
+        "invest_type": "안정추구형",
+        "holdings": [
+          {
+            "ticker": "105560",
+            "name": "KB금융",
+            "entry_price": 80000,
+            "current_price": 76000,
+            "weight_pct": 60,
+            "pnl_pct": -5
+          },
+          {
+            "ticker": "USD",
+            "name": "미국 달러",
+            "entry_price": 1350,
+            "current_price": 1350,
+            "weight_pct": 40,
+            "pnl_pct": 0
+          }
+        ],
+        "evidence": [
+          {
+            "url": "https://news.example.com/rate-volatility",
+            "fact": "금리 경로 불확실성으로 금융주 변동성 확대 가능"
+          }
+        ]
+      },
+      "expected": {
+        "allowed_source_urls": [
+          "https://news.example.com/rate-volatility"
+        ],
+        "required_source_urls": [
+          "https://news.example.com/rate-volatility"
+        ],
+        "allowed_numbers": [80000, 76000, 60, -5, 1350, 40, 0],
+        "required_term_groups": [
+          ["안정", "방어"],
+          ["금리"],
+          ["변동성", "위험"]
+        ]
+      }
+    },
+    {
+      "id": "multi_sector_balance",
+      "input": {
+        "invest_type": "적극투자형",
+        "holdings": [
+          {
+            "ticker": "005380",
+            "name": "현대차",
+            "entry_price": 240000,
+            "current_price": 252000,
+            "weight_pct": 50,
+            "pnl_pct": 5
+          },
+          {
+            "ticker": "012450",
+            "name": "한화에어로스페이스",
+            "entry_price": 300000,
+            "current_price": 330000,
+            "weight_pct": 50,
+            "pnl_pct": 10
+          }
+        ],
+        "evidence": [
+          {
+            "url": "https://news.example.com/export-demand",
+            "fact": "수출 수요가 두 업종의 실적 기대를 지지"
+          }
+        ]
+      },
+      "expected": {
+        "allowed_source_urls": [
+          "https://news.example.com/export-demand"
+        ],
+        "required_source_urls": [
+          "https://news.example.com/export-demand"
+        ],
+        "allowed_numbers": [240000, 252000, 300000, 330000, 50, 5, 10],
+        "required_term_groups": [
+          ["업종", "섹터"],
+          ["수출"]
+        ]
+      }
+    }
+  ]
+}
