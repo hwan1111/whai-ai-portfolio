@@ -12,6 +12,7 @@ from jose import jwt
 from sqlalchemy.orm import Session
 
 from backend.db import get_db
+from backend.security import load_jwt_secret
 from backend.models.user import User
 from backend.schemas.auth import ChangePasswordRequest, DeleteAccountRequest, LoginRequest, RefreshRequest, RegisterRequest, TokenResponse, UpdateProfileRequest, normalize_invest_type
 
@@ -44,7 +45,7 @@ def _hash(password: str) -> str:
 def _verify(password: str, hashed: str) -> bool:
     return bcrypt.checkpw(password.encode(), hashed.encode())
 
-JWT_SECRET = os.getenv("JWT_SECRET", "change-me-in-env-local")
+JWT_SECRET = load_jwt_secret()
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_MINUTES = 60
 REFRESH_EXPIRE_DAYS = 3
@@ -55,6 +56,7 @@ def _make_token(user_id: str) -> str:
     payload = {
         "sub": user_id,
         "iss": "whai",
+        "type": "access",
         "iat": now,
         "exp": now + timedelta(minutes=JWT_EXPIRE_MINUTES),
     }
@@ -106,12 +108,22 @@ def register(request: Request, body: RegisterRequest, db: Session = Depends(get_
     return {"message": "회원가입이 완료되었습니다."}
 
 
+def _decode_token(token: str, token_type: str) -> str:
+    payload = jwt.decode(
+        token, JWT_SECRET, algorithms=[JWT_ALGORITHM], issuer="whai",
+        options={"require_exp": True, "require_iat": True,
+                 "require_iss": True, "require_sub": True},
+    )
+    if payload.get("type") != token_type or not payload["sub"].strip():
+        raise ValueError("Invalid token purpose or subject")
+    return payload["sub"]
+
+
 def _get_user_id(authorization: str = Header(None)) -> str:
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="인증이 필요합니다.")
     try:
-        payload = jwt.decode(authorization.split(" ")[1], JWT_SECRET, algorithms=[JWT_ALGORITHM])
-        return payload["sub"]
+        return _decode_token(authorization.removeprefix("Bearer "), "access")
     except Exception:
         raise HTTPException(status_code=401, detail="유효하지 않은 토큰입니다.")
 
@@ -281,10 +293,7 @@ def delete_account(
 @router.post("/refresh")
 def refresh(body: RefreshRequest) -> dict:
     try:
-        payload = jwt.decode(body.refresh_token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
-        if payload.get("type") != "refresh":
-            raise HTTPException(status_code=401, detail="유효하지 않은 토큰입니다.")
-        user_id = payload["sub"]
+        user_id = _decode_token(body.refresh_token, "refresh")
     except HTTPException:
         raise
     except Exception:
