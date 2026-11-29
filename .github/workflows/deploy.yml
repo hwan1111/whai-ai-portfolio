@@ -1,17 +1,13 @@
 name: Deploy to ECR & EC2
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'backend/**'
-      - 'frontend/**'
-      - 'airflow/**'
-      - 'src/**'
-      - 'config/**'
-      - '.github/workflows/deploy.yml'
   workflow_dispatch:
     inputs:
+      confirm_deploy:
+        description: 'Portfolio Edition 배포를 실행하려면 체크'
+        type: boolean
+        required: true
+        default: false
       components:
         description: '수동 배포 대상 컴포넌트'
         type: choice
@@ -36,6 +32,7 @@ env:
 
 jobs:
   detect-changes:
+    if: inputs.confirm_deploy == true
     runs-on: ubuntu-latest
     outputs:
       backend: ${{ steps.final.outputs.backend }}
@@ -47,42 +44,19 @@ jobs:
         with:
           fetch-depth: 0
 
-      # push 이벤트에서만 변경 경로 감지 (수동 dispatch는 입력값으로 강제)
-      - name: Detect changed paths
-        id: changes
-        if: github.event_name == 'push'
-        uses: dorny/paths-filter@v2
-        with:
-          filters: |
-            backend:
-              - 'backend/**'
-              - 'src/**'
-              - 'config/**'
-            frontend:
-              - 'frontend/**'
-              - 'src/**'
-              - 'config/**'
-            airflow:
-              - 'airflow/**'
-
-      # 최종 빌드 대상 결정: push면 감지 결과, workflow_dispatch면 입력값(components)
+      # Portfolio Edition에서는 자동 push 배포를 비활성화한다.
+      # 수동 실행 시 선택한 컴포넌트만 빌드·배포한다.
       - name: Compute effective targets
         id: final
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            be=false; fe=false; af=false
-            case "${{ inputs.components }}" in
-              app)      be=true; fe=true ;;
-              all)      be=true; fe=true; af=true ;;
-              backend)  be=true ;;
-              frontend) fe=true ;;
-              airflow)  af=true ;;
-            esac
-          else
-            be="${{ steps.changes.outputs.backend }}"
-            fe="${{ steps.changes.outputs.frontend }}"
-            af="${{ steps.changes.outputs.airflow }}"
-          fi
+          be=false; fe=false; af=false
+          case "${{ inputs.components }}" in
+            app)      be=true; fe=true ;;
+            all)      be=true; fe=true; af=true ;;
+            backend)  be=true ;;
+            frontend) fe=true ;;
+            airflow)  af=true ;;
+          esac
           echo "backend=$be" >> "$GITHUB_OUTPUT"
           echo "frontend=$fe" >> "$GITHUB_OUTPUT"
           echo "airflow=$af" >> "$GITHUB_OUTPUT"
